@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
-import "@fontsource-variable/fraunces";
 import "@fontsource-variable/inter";
-import "@fontsource-variable/jetbrains-mono";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "DemandPool · shoppers set the price together",
-  description: "A uniform-price group buy that clears on real card holds. Stripe Connect test-mode prototype.",
+  title: "The Collective | Group purchase",
+  description: "Compare retail and wholesale listings, then explore test group purchases together.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

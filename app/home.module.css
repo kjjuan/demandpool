@@ -1,0 +1,22 @@
+.page { min-height: 100vh; background: var(--page); color: var(--ink); }
+.hero { max-width: 1040px; margin: auto; padding: 70px 24px 86px; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(330px, .95fr); align-items: center; gap: 55px; }
+.eyebrow { color: #687a6c; font-size: 10px; font-weight: 800; letter-spacing: .1em; }
+.copy h1 { max-width: 650px; margin: 19px 0 22px; font-size: clamp(49px, 6.3vw, 78px); line-height: 1.02; letter-spacing: -.065em; }
+.copy h1 em { color: #789277; font-style: normal; }
+.copy p { max-width: 560px; margin: 0; color: #6c7a6e; font-size: 15px; line-height: 1.7; }
+.actions { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; margin: 30px 0 22px; }
+.actions a { font-size: 12px; font-weight: 800; text-decoration: none; }
+.primary { padding: 15px 20px; border-radius: 9px; color: white; background: var(--ink); }
+.secondary { color: var(--ink); border-bottom: 1px solid currentColor; padding-bottom: 4px; }
+.copy small { display: block; max-width: 470px; color: #89958a; font-size: 10px; line-height: 1.55; }
+.visual { overflow: hidden; border: 1px solid var(--line); border-radius: 20px; background: var(--paper); box-shadow: 0 25px 50px #3e594315; }
+.visualLabel { padding: 17px 21px; font-size: 10px; letter-spacing: .1em; font-weight: 800; color: #6c7e6e; }
+.visualImage { position: relative; aspect-ratio: 1.16; background: #e8ecdd; }
+.visualImage img { object-fit: contain; }
+.visualFooter { display: flex; justify-content: space-between; gap: 15px; padding: 18px 21px; font-size: 11px; }
+.visualFooter span { color: var(--muted); }
+.after { max-width: 1040px; margin: auto; padding: 30px 24px 60px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 25px; align-items: center; }
+.after p { margin: 0; font-size: 15px; font-weight: 650; }
+.after a { font-size: 11px; font-weight: 800; white-space: nowrap; text-underline-offset: 3px; }
+.actions a:focus-visible, .after a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+@media (max-width: 800px) { .hero { padding: 40px 20px 55px; grid-template-columns: 1fr; gap: 32px; } .copy h1 { font-size: clamp(43px, 10vw, 65px); } .copy p { font-size: 13px; } .visual { max-width: 570px; } .after { padding: 24px 20px 50px; flex-direction: column; align-items: start; } }

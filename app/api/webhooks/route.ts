@@ -6,6 +6,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type Stripe from "stripe";
 import { webhookSecrets } from "@/lib/campaign";
+import { ensureDemoTables } from "@/lib/demo-data";
 import * as db from "@/lib/db";
 import { fail, json } from "@/lib/http";
 import { stripe } from "@/lib/payments";
@@ -42,14 +43,29 @@ export async function POST(req: Request) {
         await db.log("webhook", `${event.type}: ${obj.id} HELD (${$(obj.amount_capturable)})`);
       break;
     case "payment_intent.succeeded":
+      if (obj.metadata?.demo_order_id) {
+        await ensureDemoTables();
+        await db.run("UPDATE demo_orders SET status = 'PAID' WHERE id = $1 AND payment_intent_id = $2 AND status = 'PENDING'", [Number(obj.metadata.demo_order_id), obj.id]);
+        break;
+      }
       if (await db.move(obj.id, "CAPTURED", { charge_id: obj.latest_charge, captured_cents: obj.amount_received }))
         await db.log("webhook", `${event.type}: ${obj.id} CAPTURED`);
       break;
     case "payment_intent.canceled":
+      if (obj.metadata?.demo_order_id) {
+        await ensureDemoTables();
+        await db.run("UPDATE demo_orders SET status = 'CANCELLED' WHERE id = $1 AND payment_intent_id = $2 AND status = 'PENDING'", [Number(obj.metadata.demo_order_id), obj.id]);
+        break;
+      }
       if (await db.move(obj.id, "CANCELLED"))
         await db.log("webhook", `${event.type}: ${obj.id} CANCELLED (${obj.cancellation_reason || "released"})`);
       break;
     case "payment_intent.payment_failed": {
+      if (obj.metadata?.demo_order_id) {
+        await ensureDemoTables();
+        await db.run("UPDATE demo_orders SET status = 'FAILED' WHERE id = $1 AND payment_intent_id = $2 AND status = 'PENDING'", [Number(obj.metadata.demo_order_id), obj.id]);
+        break;
+      }
       const err = obj.last_payment_error?.message || "failed";
       if (await db.move(obj.id, "FAILED", { error: err })) await db.log("webhook", `${event.type}: ${obj.id} FAILED (${err})`);
       break;

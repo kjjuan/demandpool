@@ -1,0 +1,36 @@
+.page { min-height: 100vh; background: var(--page); color: var(--ink); }
+.main { max-width: 900px; margin: auto; padding: 18px 24px 80px; }
+.back { text-decoration: none; font-size: 11px; font-weight: 700; }
+.heading { margin: 43px 0 27px; }
+.heading span { font-size: 10px; letter-spacing: .1em; font-weight: 800; color: #718273; }
+.heading h1 { font-size: clamp(39px, 5vw, 55px); letter-spacing: -.06em; line-height: 1.04; margin: 13px 0 7px; }
+.heading p { color: var(--muted); font-size: 13px; line-height: 1.5; }
+.layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(260px, .75fr); align-items: start; gap: 17px; }
+.formCard, .summary { border: 1px solid var(--line); border-radius: 16px; background: var(--paper); padding: 26px; }
+.steps { display: flex; gap: 23px; border-bottom: 1px solid var(--line); padding-bottom: 17px; margin-bottom: 24px; color: #9daa9c; font-size: 11px; font-weight: 700; }
+.activeStep { color: var(--ink); }
+.form { display: grid; gap: 17px; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.form label { display: grid; gap: 7px; font-size: 11px; font-weight: 700; }
+.form label span { color: var(--muted); font-weight: 400; }
+.form input { width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 13px; background: #fff; color: var(--ink); font-size: 13px; outline: none; }
+.form input:focus { border-color: #7ea180; box-shadow: 0 0 0 3px #7ea18024; }
+.country { margin: 0; color: var(--muted); font-size: 11px; }
+.primaryButton { width: 100%; margin-top: 5px; padding: 15px; border: 0; border-radius: 9px; background: var(--ink); color: white; cursor: pointer; font-size: 12px; font-weight: 800; }
+.primaryButton:disabled { opacity: .6; cursor: wait; }
+.summaryImage { position: relative; width: 100%; aspect-ratio: 1.55; margin-bottom: 20px; background: #e9eddf; border-radius: 10px; overflow: hidden; }
+.summaryImage img { object-fit: contain; }
+.summary > span { color: #718273; font-size: 10px; font-weight: 800; letter-spacing: .1em; }
+.summary h2 { font-size: 20px; letter-spacing: -.04em; margin: 10px 0 22px; }
+.summary > div:not(.summaryImage) { display: flex; justify-content: space-between; gap: 8px; padding: 12px 0; border-top: 1px solid var(--line); font-size: 11px; }
+.summary > div span { color: var(--muted); }
+.summary > div strong { text-align: right; }
+.summary .total { font-size: 14px; }
+.summary p { color: var(--muted); font-size: 10px; line-height: 1.55; margin: 18px 0 0; }
+.mockPayment > span { color: #718273; font-size: 10px; font-weight: 800; letter-spacing: .1em; }
+.mockPayment h2 { font-size: 38px; letter-spacing: -.06em; margin: 13px 0; }
+.mockPayment p, .paymentElement p { color: var(--muted); font-size: 11px; line-height: 1.6; }
+.paymentElement .primaryButton { margin-top: 24px; }
+.error { color: #a13e36; font-size: 11px; font-weight: 700; }
+@media (max-width: 800px) { .layout { grid-template-columns: 1fr; } .summary { max-width: none; } .summaryImage { max-width: 250px; } }
+@media (max-width: 600px) { .main { padding: 20px 20px 60px; } .heading { margin: 32px 0 24px; } .formCard, .summary { padding: 20px; } .two { grid-template-columns: 1fr; } .steps { gap: 15px; } }

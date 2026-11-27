@@ -1,0 +1,99 @@
+.page { min-height: 100vh; background: #f7f7f6; color: #2a2b2c; font-family: "Inter Variable", Arial, sans-serif; }
+.itemShell { max-width: 1168px; margin: auto; padding: 22px 24px 80px; }
+.breadcrumb { display: flex; gap: 9px; color: #86888b; font-size: 11px; margin: 0 0 20px; }
+.breadcrumb a { color: inherit; text-decoration: none; }
+.breadcrumb span:last-child { color: #2a2b2c; }
+.itemLayout { display: grid; grid-template-columns: minmax(0, 1.17fr) minmax(340px, .83fr); gap: 38px; align-items: start; }
+.mainColumn, .sideColumn { min-width: 0; display: flex; flex-direction: column; gap: 26px; }
+.heroImage { position: relative; width: 100%; aspect-ratio: 316 / 202; border-radius: 18px; overflow: hidden; background: #6e7174; }
+.heroImage img { object-fit: cover; object-position: center; }
+.productDetails { padding-top: 12px; }
+.productMeta { display: flex; justify-content: space-between; gap: 12px; color: #6b6e71; font-size: 10px; font-weight: 600; letter-spacing: .02em; }
+.productMeta span:last-child { font-size: 12px; font-weight: 400; white-space: nowrap; }
+.productDetails h1 { margin: 15px 0 10px; font-size: clamp(26px, 3vw, 42px); line-height: 1.1; font-weight: 750; letter-spacing: -.055em; }
+.productDetails p { margin: 0; color: #7f8185; font-size: 14px; line-height: 1.55; }
+.priceRow { display: flex; align-items: center; gap: 11px; margin-top: 19px; }
+.priceRow strong { font-size: 38px; line-height: 1; letter-spacing: -.065em; }
+.priceRow span { background: #e6e7e8; color: #3e4042; border-radius: 5px; padding: 5px 7px; font-size: 10px; font-weight: 700; }
+.compareCard { min-width: 0; }
+.groupHeading, .joined, .tierHeaders { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.groupSection { padding: 4px 0 0; }
+.groupHeading h2 { margin: 0; font-size: 19px; letter-spacing: -.025em; }
+.livePill { display: flex; align-items: center; gap: 5px; background: #e4e4e5; border-radius: 16px; padding: 5px 9px; font-size: 9px; font-weight: 700; white-space: nowrap; }
+.livePill i { width: 6px; height: 6px; background: #2a2b2c; border-radius: 50%; }
+.joined { margin-top: 20px; font-size: 12px; }
+.joined span:first-child { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.joined svg { width: 18px; height: 18px; }
+.joined span:last-child { color: #6c6e71; font-size: 11px; white-space: nowrap; }
+.progress { height: 6px; background: #e1e2e3; border-radius: 6px; margin-top: 10px; overflow: hidden; }
+.progress span { display: block; height: 100%; background: #2a2b2c; border-radius: inherit; transition: width .35s ease; }
+.unlock { font-size: 12px; margin: 10px 0 0; }
+.autoPrice { color: #8a8d90; font-size: 11px; margin: 19px 0; }
+.tierHeaders { color: #797c80; font-size: 10px; margin-bottom: 8px; }
+.tier { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 68px; border-bottom: 1px solid #e1e2e3; }
+.tier:last-child { border-bottom: 0; }
+.tier > div { display: flex; flex-direction: column; gap: 4px; }
+.tier > div:last-child { align-items: flex-end; }
+.tier strong { font-size: 13px; }
+.tier > div:last-child strong { font-size: 22px; letter-spacing: -.045em; }
+.tier span { color: #8c8e91; font-size: 10px; }
+.currentTier { background: #e5e6e7; border-left: 3px solid #6d6f72; padding: 0 12px; }
+.currentTier > div:last-child span { color: #2a2b2c; }
+.moq { color: #878a8d; font-size: 10px; margin: 19px 0 0; }
+.checkout { background: #fff; border: 1px solid #dfe0e1; border-radius: 15px; padding: 20px; }
+.shareRow { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; margin-bottom: 16px; }
+.shareRow > div { display: flex; flex-direction: column; gap: 5px; }
+.shareRow > div strong { font-size: 13px; }
+.shareRow > div span { color: #8b8e91; font-size: 10px; }
+.shareRow > strong { font-size: 24px; line-height: 1; letter-spacing: -.045em; }
+.payButton, .subscribeButton { width: 100%; min-height: 48px; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; font-size: 13px; font-weight: 700; }
+.payButton svg, .subscribeButton svg { width: 18px; height: 18px; }
+.payButton { background: #2a2b2c; color: #fff; border: 1px solid #2a2b2c; }
+.payButton:disabled { opacity: .55; cursor: not-allowed; }
+.subscribeButton { margin-top: 11px; background: #fff; color: #2a2b2c; border: 1px solid #d0d1d3; }
+.checkout p { color: #8e9093; text-align: center; margin: 14px 0 0; font-size: 10px; }
+.payButton:focus-visible, .subscribeButton:focus-visible { outline: 2px solid #8d9093; outline-offset: 2px; }
+.loadError, .notice { padding: 10px 14px; margin: 0 0 14px; border-radius: 8px; font-size: 12px; }
+.loadError { background: #f9e9e4; color: #9b3828; }
+.notice { background: #e5e5e6; color: #2a2b2c; }
+.dialogBackdrop { position: fixed; z-index: 20; inset: 0; display: flex; align-items: flex-end; justify-content: center; background: #1d1e1f77; padding: 16px; }
+.dialog { width: min(100%, 420px); max-height: calc(100vh - 32px); overflow-y: auto; background: #f7f7f6; border-radius: 18px; box-shadow: 0 24px 80px #18181955; padding: 24px; }
+.dialogTop { display: flex; justify-content: space-between; align-items: center; }
+.dialogTop h2 { margin: 0; font-size: 22px; letter-spacing: -.04em; }
+.dialogTop button { background: transparent; border: 0; color: #2a2b2c; font-size: 28px; line-height: 1; cursor: pointer; }
+.dialogIntro { font-size: 13px; line-height: 1.5; color: #5f6164; margin: 13px 0 20px; }
+.checkoutForm { display: flex; flex-direction: column; gap: 10px; }
+.checkoutForm label { font-size: 12px; font-weight: 700; }
+.checkoutForm input { width: 100%; height: 44px; border: 1px solid #d1d2d3; border-radius: 8px; background: #fff; padding: 0 12px; color: #2a2b2c; font: inherit; font-size: 14px; }
+.checkoutForm .payButton { margin-top: 8px; }
+.dialogFinePrint, .paymentStep p { font-size: 11px; line-height: 1.5; color: #75787c; margin: 16px 0 0; }
+.dialogError { color: #9b3828; font-size: 12px; margin: 12px 0 0; }
+.paymentStep { display: flex; flex-direction: column; gap: 12px; }
+.paymentStep .payButton { margin-top: 4px; }
+@media (max-width: 760px) {
+  .itemShell { padding: 0 0 40px; }
+  .breadcrumb { display: none; }
+  .itemLayout { display: flex; flex-direction: column; gap: 0; }
+  .mainColumn, .sideColumn { display: contents; }
+  .heroImage { order: 0; width: calc(100% - 34px); margin: 16px 17px 0; border-radius: 17px; }
+  .productDetails { width: 100%; padding: 20px 21px 0; }
+  .productDetails { order: 1; }
+  .productDetails h1 { font-size: 24px; margin: 12px 0 7px; }
+  .productDetails p { font-size: 11px; }
+  .priceRow { margin-top: 10px; }
+  .priceRow strong { font-size: 28px; }
+  .priceRow s { font-size: 14px; }
+  .compareCard { order: 2; width: calc(100% - 42px); margin: 22px 21px 0; }
+  .groupSection { order: 3; width: 100%; padding: 24px 21px 20px; }
+  .groupHeading h2 { font-size: 16px; }
+  .joined { margin-top: 17px; font-size: 11px; }
+  .unlock { font-size: 11px; }
+  .autoPrice { font-size: 10px; margin: 17px 0; }
+  .tierHeaders { font-size: 9px; }
+  .tier { min-height: 58px; }
+  .tier > div:last-child strong { font-size: 20px; }
+  .tier span, .moq { font-size: 9px; }
+  .checkout { order: 4; width: 100%; border-left: 0; border-right: 0; border-bottom: 0; border-radius: 0; padding: 18px 21px 22px; }
+  .shareRow > strong { font-size: 21px; }
+  .payButton, .subscribeButton { min-height: 44px; font-size: 12px; }
+}

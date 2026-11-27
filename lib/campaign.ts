@@ -3,25 +3,25 @@
  * States: OPEN -> CLEARING -> SETTLED | CANCELLED | SHORTFALL
  */
 import { clear, type Tier } from "./clearing";
+import { featuredItem } from "./campaign-display";
 import * as db from "./db";
 import * as payments from "./payments";
 
 export const CAMPAIGN_ID = 1;
-export const PRODUCT = "500ml body lotion";
+export const PRODUCT = featuredItem.name;
 export const TIERS: Tier[] = [
-  { priceCents: 500, moq: 100 },
-  { priceCents: 450, moq: 500 },
-  { priceCents: 400, moq: 1000 },
+  { priceCents: 1800, moq: 25 },
+  { priceCents: 1500, moq: 50 },
+  { priceCents: 1200, moq: 100 },
 ];
 export const MARGIN_BPS = Number(process.env.PLATFORM_MARGIN_BPS || 500); // 5%
-const CAMPAIGN_HOURS = 72; // well inside the ~7-day card-hold window
+const CAMPAIGN_HOURS = 62; // well inside the ~7-day card-hold window
 
 export const SCENARIOS: Record<string, [number, number][]> = {
-  // 990 buyers: D($5)=400, D($4.50)=700, D($4)=990 -> clears at $4.50.
-  // Presenter + 10 more $4 buyers pushes D($4) past 1,000 -> $4.
-  demo: [[500, 400], [450, 300], [400, 290]],
-  // 60 buyers: no tier reaches its MOQ -> every hold released.
-  noclear: [[500, 40], [450, 20]],
+  // 38 buyers clear $18. Twelve more at $15 unlock the next price tier.
+  demo: [[1800, 25], [1500, 13]],
+  // No tier reaches its MOQ, so every hold is released.
+  noclear: [[1800, 12], [1500, 8]],
 };
 
 const COUNTED = "('HELD','CAPTURED','CAPTURE_FAILED')"; // statuses counted in D(p)
@@ -84,7 +84,7 @@ export async function ensureCampaign() {
   return (await db.one("SELECT * FROM campaigns WHERE id = $1", [CAMPAIGN_ID]))!;
 }
 
-export async function seed(n = 10, capCents = 400) {
+export async function seed(n = 10, capCents = 1500) {
   const camp = await ensureCampaign();
   if (camp.state !== "OPEN") throw new Error("Campaign is not open");
   const added = await seedRows([[capCents, Math.max(1, Math.min(n, 500))]]);

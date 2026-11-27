@@ -1,0 +1,12 @@
+.header { background: var(--page); color: var(--ink); }
+.inner { max-width: 1040px; height: 72px; padding: 0 24px; margin: auto; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+.leading { justify-self: start; }
+.trailing { justify-self: end; }
+.brand { text-decoration: none; font-size: 12px; font-weight: 800; letter-spacing: .025em; white-space: nowrap; }
+.back { text-decoration: none; display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; }
+.back svg, .share svg { width: 21px; height: 21px; }
+.sectionLabel { font-size: 10px; font-weight: 750; letter-spacing: .09em; color: var(--muted); }
+.share { background: transparent; border: 0; width: 34px; height: 34px; display: grid; place-items: center; color: inherit; cursor: pointer; }
+.navLink { text-decoration: none; font-size: 12px; font-weight: 700; border-bottom: 1px solid currentColor; padding-bottom: 3px; }
+.back:focus-visible, .share:focus-visible, .brand:focus-visible, .navLink:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+@media (max-width: 600px) { .inner { height: 72px; padding: 0 20px; } .brand { font-size: 11px; } .back span, .sectionLabel { display: none; } .navLink { font-size: 10px; } }

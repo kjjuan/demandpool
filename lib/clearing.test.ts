@@ -4,51 +4,51 @@ import { test } from "node:test";
 import { clear, demandAt, type Commitment } from "./clearing.ts";
 
 const TIERS = [
-  { priceCents: 500, moq: 100 },
-  { priceCents: 450, moq: 500 },
-  { priceCents: 400, moq: 1000 },
+  { priceCents: 1800, moq: 25 },
+  { priceCents: 1500, moq: 50 },
+  { priceCents: 1200, moq: 100 },
 ];
 
 const buyers = (...groups: [number, number][]): Commitment[] =>
   groups.flatMap(([cap, n]) => Array.from({ length: n }, () => ({ maxCents: cap, qty: 1 })));
 
 test("demand counts everyone at or above the price", () => {
-  const c = buyers([500, 3], [450, 2], [400, 1]);
-  assert.equal(demandAt(500, c), 3);
-  assert.equal(demandAt(450, c), 5);
-  assert.equal(demandAt(400, c), 6);
+  const c = buyers([1800, 3], [1500, 2], [1200, 1]);
+  assert.equal(demandAt(1800, c), 3);
+  assert.equal(demandAt(1500, c), 5);
+  assert.equal(demandAt(1200, c), 6);
 });
 
 test("qty counts units, not buyers", () => {
-  assert.equal(demandAt(400, [{ maxCents: 500, qty: 3 }, { maxCents: 400, qty: 2 }]), 5);
+  assert.equal(demandAt(1200, [{ maxCents: 1800, qty: 3 }, { maxCents: 1200, qty: 2 }]), 5);
 });
 
 test("nothing clears below the first MOQ", () => {
-  assert.equal(clear(TIERS, buyers([500, 99])).priceCents, null);
+  assert.equal(clear(TIERS, buyers([1800, 24])).priceCents, null);
 });
 
 test("top tier clears alone", () => {
-  assert.equal(clear(TIERS, buyers([500, 100])).priceCents, 500);
+  assert.equal(clear(TIERS, buyers([1800, 25])).priceCents, 1800);
 });
 
-test("demo seed clears at $4.50 before the last 10", () => {
-  const seed = buyers([500, 400], [450, 300], [400, 290]);
-  assert.equal(clear(TIERS, [...seed, { maxCents: 500, qty: 1 }]).priceCents, 450);
+test("demo seed clears at $18 with 38 buyers", () => {
+  const seed = buyers([1800, 25], [1500, 13]);
+  assert.equal(clear(TIERS, seed).priceCents, 1800);
 });
 
-test("demo seed drops to $4.00 after the last 10", () => {
-  const all = [...buyers([500, 400], [450, 300], [400, 290]), { maxCents: 500, qty: 1 }, ...buyers([400, 10])];
+test("12 more buyers at $15 unlock the next tier", () => {
+  const all = [...buyers([1800, 25], [1500, 13]), ...buyers([1500, 12])];
   const r = clear(TIERS, all);
-  assert.equal(r.priceCents, 400);
-  assert.deepEqual(r.tiers.map((t) => t.demand), [401, 701, 1001]);
+  assert.equal(r.priceCents, 1500);
+  assert.deepEqual(r.tiers.map((t) => t.demand), [25, 50, 50]);
 });
 
 test("low bidders do not help higher tiers", () => {
-  assert.equal(clear(TIERS, buyers([400, 900], [500, 50])).priceCents, null);
+  assert.equal(clear(TIERS, buyers([1200, 20], [1800, 4])).priceCents, null);
 });
 
 test("exact MOQ is enough", () => {
-  assert.equal(clear(TIERS, buyers([400, 1000])).priceCents, 400);
+  assert.equal(clear(TIERS, buyers([1200, 100])).priceCents, 1200);
 });
 
 test("non-integer prices are rejected", () => {
