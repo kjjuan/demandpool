@@ -4,6 +4,8 @@ Shoppers set the price together. Each buyer places a card hold at their max pric
 
 Next.js 16 (App Router) · Postgres (Neon on Vercel, embedded PGlite locally) · Stripe Connect (Accounts v2, manual-capture PaymentIntents, separate charges and transfers).
 
+**Live (Vercel, auto-deploys from `main`):** see the project's Domains in the Vercel dashboard.
+
 ## Run locally
 
 ```bash
