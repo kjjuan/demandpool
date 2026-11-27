@@ -107,7 +107,11 @@ export async function currentClearing() {
   return clear(await tiers(), rows.map((r) => ({ maxCents: Number(r.max_cents), qty: Number(r.qty) })));
 }
 
-export const supplier = () => db.one("SELECT * FROM suppliers ORDER BY id DESC LIMIT 1");
+/** Latest supplier. In test mode, ignore fake accounts left over from mock-mode runs. */
+export const supplier = () =>
+  payments.MOCK
+    ? db.one("SELECT * FROM suppliers ORDER BY id DESC LIMIT 1")
+    : db.one("SELECT * FROM suppliers WHERE account_id NOT LIKE 'acct_mock_%' ORDER BY id DESC LIMIT 1");
 
 export async function snapshot() {
   const camp = await ensureCampaign();
