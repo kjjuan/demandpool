@@ -11,7 +11,7 @@ import { sgd, type CatalogCampaign } from "@/lib/campaign-catalog";
 import { getDemoSessionId } from "@/lib/demo-session";
 import styles from "./checkout.module.css";
 
-type Pending = { orderId: number; mock: boolean; clientSecret?: string; publishableKey?: string };
+type Pending = { orderId: number; amountCents: number; mock: boolean; clientSecret?: string; publishableKey?: string };
 
 async function confirmOrder(orderId: number, sessionId: string) {
   const response = await fetch(`/api/demo/orders/${orderId}/confirm`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sessionId }) });
@@ -41,7 +41,7 @@ function StripePayment({ pending, sessionId, onError }: { pending: Pending; sess
     }
   };
 
-  return <div className={styles.paymentElement}><PaymentElement /><button type="button" className={styles.primaryButton} onClick={pay} disabled={busy || !stripe}>{busy ? "Processing…" : "Pay with Stripe test card"}</button><p>Test card: 4242 4242 4242 4242 · any future expiry · any CVC.</p></div>;
+  return <div className={styles.paymentElement}><PaymentElement /><button type="button" className={styles.primaryButton} onClick={pay} disabled={busy || !stripe}>{busy ? "Processing…" : `Pay ${sgd(pending.amountCents)} in test mode`}</button><p>Stripe test card: 4242 4242 4242 4242 · any future expiry · any CVC.</p></div>;
 }
 
 export default function CheckoutFlow({ campaign }: { campaign: CatalogCampaign }) {
@@ -94,15 +94,15 @@ export default function CheckoutFlow({ campaign }: { campaign: CatalogCampaign }
       <div className={styles.heading}><span>TEST GROUP CHECKOUT</span><h1>{pending ? "Payment" : "Delivery details"}</h1><p>{pending ? "Review the amount and complete the test payment." : "Enter your address before continuing to the payment step."}</p></div>
       <div className={styles.layout}>
         <section className={styles.formCard} aria-label={pending ? "Payment" : "Delivery address"}>
-          <div className={styles.steps}><span className={styles.activeStep}>1 Address</span><span className={pending ? styles.activeStep : ""}>2 Payment</span><span>3 Profile</span></div>
+          <div className={styles.steps}><span className={pending ? styles.completeStep : styles.activeStep}>{pending ? "✓ Address" : "1 Address"}</span><span className={pending ? styles.activeStep : ""}>2 Payment</span><span>3 Profile</span></div>
           {!pending ? <form onSubmit={submitAddress} className={styles.form}>
             <div className={styles.two}><label>Full name<input value={name} onChange={(event) => setName(event.target.value)} required minLength={2} maxLength={80} autoComplete="name" /></label><label>Email<input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required autoComplete="email" /></label></div>
             <label>Address line 1<input value={line1} onChange={(event) => setLine1(event.target.value)} required minLength={5} maxLength={160} autoComplete="address-line1" /></label>
             <label>Address line 2 <span>(optional)</span><input value={line2} onChange={(event) => setLine2(event.target.value)} maxLength={160} autoComplete="address-line2" /></label>
             <div className={styles.two}><label>City<input value={city} onChange={(event) => setCity(event.target.value)} required autoComplete="address-level2" /></label><label>Postal code<input value={postal} onChange={(event) => setPostal(event.target.value)} required pattern="[0-9]{6}" inputMode="numeric" maxLength={6} autoComplete="postal-code" /></label></div>
             <p className={styles.country}>Delivery country: Singapore</p>
-            <button className={styles.primaryButton} type="submit" disabled={busy}>{busy ? "Preparing…" : "Continue to payment"}</button>
-          </form> : pending.mock ? <div className={styles.mockPayment}><span>DEMO PAYMENT</span><h2>{sgd(campaign.lowTierCents)}</h2><p>No Stripe keys are configured, so this completes a simulated payment. No card will be charged.</p><button className={styles.primaryButton} onClick={completeMock} disabled={busy}>{busy ? "Finishing…" : "Complete demo payment"}</button></div> : stripePromise && pending.clientSecret ? <Elements stripe={stripePromise} options={{ clientSecret: pending.clientSecret, appearance: { theme: "stripe", variables: { colorPrimary: "#292d2f" } } }}><StripePayment pending={pending} sessionId={sessionId} onError={setError} /></Elements> : <p>Stripe test payment is unavailable.</p>}
+            <button className={styles.primaryButton} type="submit" disabled={busy}>{busy ? "Preparing…" : "Continue to test payment"}</button>
+          </form> : pending.mock ? <div className={styles.mockPayment}><span>DEMO PAYMENT</span><h2>{sgd(pending.amountCents)}</h2><p>No Stripe keys are configured, so this completes a simulated payment. No card will be charged.</p><button className={styles.primaryButton} onClick={completeMock} disabled={busy}>{busy ? "Finishing…" : "Confirm test purchase"}</button></div> : stripePromise && pending.clientSecret ? <Elements stripe={stripePromise} options={{ clientSecret: pending.clientSecret, appearance: { theme: "stripe", variables: { colorPrimary: "#173e33" } } }}><StripePayment pending={pending} sessionId={sessionId} onError={setError} /></Elements> : <p>Stripe test payment is unavailable.</p>}
           {error && <p className={styles.error} role="alert">{error}</p>}
         </section>
         <aside className={styles.summary}>

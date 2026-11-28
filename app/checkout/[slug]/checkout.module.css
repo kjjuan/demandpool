@@ -9,6 +9,7 @@
 .formCard, .summary { border: 1px solid var(--line); border-radius: 16px; background: var(--paper); padding: 26px; }
 .steps { display: flex; gap: 23px; border-bottom: 1px solid var(--line); padding-bottom: 17px; margin-bottom: 24px; color: #9daa9c; font-size: 11px; font-weight: 700; }
 .activeStep { color: var(--ink); }
+.completeStep { color: #668b68; }
 .form { display: grid; gap: 17px; }
 .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .form label { display: grid; gap: 7px; font-size: 11px; font-weight: 700; }

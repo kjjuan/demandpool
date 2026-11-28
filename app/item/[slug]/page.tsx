@@ -35,7 +35,7 @@ export default async function ItemPage({ params }: Props) {
         <p className={styles.subtitle}>{campaign.isReferenceOnly ? "The genuine part and compatible replacement are different products." : "Compare the retail listing with a wholesale group quote."}</p>
         <div className={styles.priceLine}>
           <strong>{sgd(campaign.isReferenceOnly ? campaign.retailCents : campaign.lowTierCents)}</strong>
-          {!campaign.isReferenceOnly && <><del>{sgd(campaign.retailCents)}</del><span className={styles.priceBadge}>{priceGap > 0 ? `${Math.round(priceGap / campaign.retailCents * 100)}% lower quote` : "Above retail"}</span></>}
+          {!campaign.isReferenceOnly && <><span className={styles.retailCompare}>Retail {sgd(campaign.retailCents)}</span><span className={styles.priceBadge}>{priceGap > 0 ? `${Math.round(priceGap / campaign.retailCents * 100)}% price gap` : "Above retail"}</span></>}
           {campaign.isReferenceOnly && <span className={styles.priceBadge}>Official retail</span>}
         </div>
         <p className={styles.priceCaption}>{campaign.isReferenceOnly ? "Dyson Singapore listed price" : "Indicative first wholesale tier · shipping and tax excluded"}</p>
@@ -60,7 +60,7 @@ export default async function ItemPage({ params }: Props) {
         <div className={styles.groupHeading}><h2 id="tiers-title">{campaign.isReferenceOnly ? "Compatible wholesale tiers" : "Buy together, save more"}</h2><span>{campaign.isReferenceOnly ? "REFERENCE" : "VOLUME PRICING"}</span></div>
         <p className={styles.groupLead}>The quote changes with order size. Each price below is indicative.</p>
         <div className={styles.tableHeading}><span>GROUP SIZE</span><span>PRICE / {campaign.unitNote ? "10" : "ITEM"}</span></div>
-        <div className={styles.tiers}>{campaign.tiers.map((tier, index) => <div className={`${styles.tier} ${index === 0 ? styles.currentTier : ""}`} key={tier.quantity + tier.usd}><div><strong>{tier.quantity}</strong><small>{index === 0 ? "First quoted tier" : "Volume tier"}</small></div><div><strong>{tier.sgdCents ? sgd(tier.sgdCents) : tier.usd}</strong><small>{tier.sgdCents ? `${tier.usd}${tier.sgdUnit ? ` · ${tier.sgdUnit}` : ""}` : "USD quote"}</small></div></div>)}</div>
+        <div className={styles.tiers}>{campaign.tiers.map((tier, index) => <div className={`${styles.tier} ${index === 0 ? styles.currentTier : ""}`} key={tier.quantity + tier.usd}><div><strong>{tier.quantity}</strong><small>{index === 0 ? "First quoted tier" : "Volume tier"}</small></div><div><strong>{tier.sgdCents ? sgd(tier.sgdCents) : `US${tier.usd}`}</strong><small>{tier.sgdCents ? `US${tier.usd}${tier.sgdUnit ? ` · ${tier.sgdUnit}` : ""}` : "USD quote"}</small></div></div>)}</div>
         {campaign.unitNote && <p className={styles.unitNote}>{campaign.unitNote}</p>}
         {firstTierAboveRetail && <p className={styles.warning}>The first wholesale tier costs more than retail. A better quote needs a larger group.</p>}
         <p className={styles.moq}>Quotes exclude shipping, tax and fees. Check both listings before buying.</p>

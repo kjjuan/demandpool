@@ -12,7 +12,7 @@
 .subtitle { margin: 0; font-size: 13px; line-height: 1.55; color: var(--muted); }
 .priceLine { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; margin-top: 15px; }
 .priceLine > strong { font-size: 32px; line-height: 1; letter-spacing: -.055em; }
-.priceLine del { font-size: 16px; color: #9aa59a; }
+.retailCompare { font-size: 11px; color: #7d8a7e; white-space: nowrap; }
 .priceBadge { padding: 6px 8px; border-radius: 6px; background: var(--sage); color: var(--ink-soft); font-size: 10px; font-weight: 800; }
 .priceCaption { margin: 9px 0 0; color: var(--muted); font-size: 10px; }
 .comparison { margin-top: 25px; padding: 18px 16px 14px; border: 1px solid var(--line); border-radius: 17px; background: var(--paper); }
@@ -48,12 +48,18 @@
 .moq, .unitNote { margin: 14px 0 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
 .warning { margin: 12px 0 0; color: #9d613f; font-size: 11px; line-height: 1.5; }
 .actions { margin: 23px -20px 0; padding: 20px 20px 0; border-top: 1px solid var(--line); background: var(--paper); }
-.actions .eyebrow { display: none; }
-.actions h2 { margin: 0; font-size: 15px; letter-spacing: -.02em; }
+.actions .eyebrow { display: block; margin-bottom: 7px; color: var(--muted); font-size: 9px; font-weight: 800; letter-spacing: .1em; }
+.actions h2 { margin: 0; font-size: 16px; letter-spacing: -.025em; }
 .actions > p { margin: 6px 0 0; font-size: 10px; line-height: 1.55; color: var(--muted); }
-.actionButtons { display: grid; gap: 9px; margin-top: 14px; }
-.joinButton, .subscribeButton { width: 100%; min-height: 44px; padding: 13px 14px; border-radius: 9px; display: grid; place-items: center; text-align: center; font-size: 11px; font-weight: 800; text-decoration: none; cursor: pointer; }
-.joinButton { border: 1px solid var(--ink); background: var(--ink); color: white; }
+.shareRow { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-top: 6px; }
+.shareRow span { color: var(--muted); font-size: 10px; line-height: 1.4; }
+.shareRow strong { flex: 0 0 auto; font-size: 22px; line-height: 1; letter-spacing: -.045em; }
+.actionButtons { display: grid; gap: 9px; margin-top: 15px; }
+.joinButton, .subscribeButton { width: 100%; min-height: 46px; padding: 12px 15px; border-radius: 9px; display: grid; place-items: center; text-align: center; font-size: 12px; font-weight: 800; text-decoration: none; cursor: pointer; }
+.joinButton { grid-template-columns: 20px 1fr 20px; gap: 7px; border: 1px solid var(--ink); background: var(--ink); color: white; }
+.referenceButton { grid-template-columns: 1fr 20px; }
+.joinButton svg { width: 17px; height: 17px; justify-self: start; }
+.buttonArrow { justify-self: end; font-size: 17px; font-weight: 500; line-height: 1; }
 .subscribeButton { border: 1px solid #bdcfc1; background: var(--paper); color: var(--ink); }
 .subscribeForm { display: grid; gap: 7px; margin-top: 13px; }
 .subscribeForm label { font-size: 10px; font-weight: 700; }

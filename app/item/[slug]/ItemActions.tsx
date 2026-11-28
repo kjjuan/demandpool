@@ -29,14 +29,17 @@ export default function ItemActions({ campaign, canJoin }: { campaign: CatalogCa
 
   return <section className={styles.actions} aria-labelledby="action-title">
     <span className={styles.eyebrow}>NEXT STEP</span>
-    <h2 id="action-title">Interested in this group?</h2>
-    <p>{canJoin ? `The illustrative test checkout uses ${sgd(campaign.lowTierCents)} per item, based on the first quoted wholesale tier. Shipping and taxes are excluded.` : campaign.isReferenceOnly ? "This genuine Dyson item is a reference listing. The wholesale head is compatible, not genuine; explore its separate campaign to join a group." : "The first wholesale quote is above retail. Subscribe for updates while this group looks for a better price."}</p>
+    <h2 id="action-title">{canJoin ? "Your share" : campaign.isReferenceOnly ? "Explore a group" : "Follow this price"}</h2>
+    {canJoin ? <div className={styles.shareRow}>
+      <span>1 item · shipping and tax excluded</span>
+      <strong>{sgd(campaign.lowTierCents)}</strong>
+    </div> : <p>{campaign.isReferenceOnly ? "The official Dyson part is genuine. The wholesale head belongs to a separate compatible-product group." : "The first wholesale quote is above retail. Follow this item while the group looks for a better price."}</p>}
     <div className={styles.actionButtons}>
-      {canJoin ? <Link href={`/checkout/${campaign.slug}`} className={styles.joinButton}>Pay {sgd(campaign.lowTierCents)} & join group</Link> : campaign.isReferenceOnly ? <Link href="/item/dyson-compatible-roller-head" className={styles.joinButton}>Explore compatible group</Link> : null}
-      <button type="button" className={styles.subscribeButton} onClick={() => setOpen(!open)} aria-expanded={open}>Subscribe to updates</button>
+      {canJoin ? <Link href={`/checkout/${campaign.slug}`} className={styles.joinButton} aria-label={`Continue to test checkout for ${sgd(campaign.lowTierCents)}`}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg><span>Continue to checkout</span><span className={styles.buttonArrow} aria-hidden="true">→</span></Link> : campaign.isReferenceOnly ? <Link href="/item/dyson-compatible-roller-head" className={`${styles.joinButton} ${styles.referenceButton}`}><span>Explore compatible group</span><span className={styles.buttonArrow} aria-hidden="true">→</span></Link> : null}
+      <button type="button" className={styles.subscribeButton} onClick={() => setOpen(!open)} aria-expanded={open}>Subscribe to price updates</button>
     </div>
     {open && <form className={styles.subscribeForm} onSubmit={subscribe}><label htmlFor="subscribe-email">Email address</label><div><input id="subscribe-email" type="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" /><button type="submit" disabled={busy}>{busy ? "Saving…" : "Subscribe"}</button></div></form>}
     {status && <p role="status" className={styles.actionStatus}>{status}</p>}
-    <small>Demo only. No real order or fulfillment is offered on this page.</small>
+    <small>Test checkout only · no real order or shipment.</small>
   </section>;
 }
