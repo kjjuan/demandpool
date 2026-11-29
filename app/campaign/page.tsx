@@ -1,46 +1,34 @@
-import Image from "next/image";
 import Link from "next/link";
+import { connection } from "next/server";
 import SiteHeader from "@/app/components/SiteHeader";
-import { campaigns, sgd } from "@/lib/campaign-catalog";
+import { HostedCard } from "@/app/components/CampaignCards";
+import { publishedHosted } from "@/lib/hosted";
 import styles from "./campaign.module.css";
 
-export default function CampaignPage() {
-  const featured = campaigns.find((campaign) => campaign.slug === "dyson-genuine-roller-head")!;
-  const otherCampaigns = campaigns.filter((campaign) => campaign.slug !== featured.slug);
-  return <div className={styles.page}>
-    <SiteHeader />
-    <main className={styles.main}>
-      <section className={styles.hero} aria-labelledby="campaign-title">
-        <div>
-          <span className={styles.eyebrow}>THE COLLECTIVE / OPPORTUNITIES</span>
-          <h1 id="campaign-title">Popular wholesale<br />campaigns<span>.</span></h1>
-        </div>
-        <p>Explore product ideas, compare the actual listings, and join a test group when the match and order size make sense.</p>
-      </section>
+type Filter = "all" | "open" | "forming" | "platform" | "members";
+const filters: { label: string; value: Filter }[] = [
+  { label: "All groups", value: "all" }, { label: "Ready to join", value: "open" },
+  { label: "Forming", value: "forming" }, { label: "Platform", value: "platform" }, { label: "Members", value: "members" },
+];
 
-      <section className={styles.directory} aria-labelledby="directory-title">
-        <Link href={`/item/${featured.slug}`} className={styles.featured} aria-label="Explore the genuine Dyson and compatible head comparison">
-          <div className={styles.featuredPhoto}><Image src="/images/products/dyson-compatible-cleaner-head-v2.webp" alt="Compatible replacement cleaner head shown for comparison" fill sizes="(max-width: 800px) 100vw, 450px" /><span className={styles.photoLabel}>Compatible head pictured</span></div>
-          <div className={styles.featuredCopy}><span className={styles.eyebrow}>KEY COMPARISON / GENUINE VS COMPATIBLE</span><h2>Dyson head or compatible replacement?</h2><p>The official Dyson part is a different product from the wholesale replacement. Review the source listings and fit notes before deciding which group to join.</p><div><span>Genuine Dyson listing <strong>{sgd(featured.retailCents)}</strong></span><span>Compatible wholesale · 3,000+ units <strong>from {sgd(featured.highTierCents)}</strong></span></div><strong className={styles.featuredLink}>Explore the comparison</strong></div>
-        </Link>
-        <div className={styles.sectionHead}>
-          <div><span className={styles.eyebrow}>DISCOVER</span><h2 id="directory-title">Explore campaigns</h2></div>
-          <span className={styles.count}>08 opportunities</span>
-        </div>
-        <div className={styles.grid}>
-          {otherCampaigns.map((campaign) => <Link key={campaign.slug} href={`/item/${campaign.slug}`} className={styles.card} aria-label={`View ${campaign.name} campaign`}>
-            {campaign.imageSrc && <div className={styles.cardImage}><Image src={campaign.imageSrc} alt={campaign.imageAlt ?? campaign.name} fill sizes="(max-width: 650px) 100vw, (max-width: 900px) 50vw, 33vw" /></div>}
-            <div className={styles.cardTop}><span className={styles.category}>{campaign.category}</span><span className={styles.match}>{campaign.matchLabel}</span></div>
-            <h3>{campaign.name}</h3>
-            <div className={styles.priceRows}>
-              <div><span>{campaign.retailSourceLabel ?? "Lazada"} retail</span><strong>{sgd(campaign.retailCents)}</strong></div>
-              <div><span>Wholesale quotes</span><strong>{sgd(campaign.lowTierCents)} → {sgd(campaign.highTierCents)}</strong></div>
-            </div>
-            <div className={styles.cardBottom}><span>{campaign.salesLabel ?? `${campaign.sold30Days} sold in 30 days*`}</span><strong>Explore campaign</strong></div>
-          </Link>)}
-        </div>
-        <p className={styles.footnote}>*Sales figures and most prices are from the supplied research snapshot; wholesale prices depend on order size and exclude shipping, tax and fees. The official Dyson listing was checked on 28 Nov 2026. Open an item to review its sources and match notes.</p>
-      </section>
-    </main>
-  </div>;
+export default async function CampaignPage({ searchParams }: { searchParams: Promise<{ q?: string; filter?: string }> }) {
+  await connection();
+  const params = await searchParams;
+  const q = typeof params.q === "string" ? params.q.trim().slice(0, 120) : "";
+  const filter: Filter = filters.some(item => item.value === params.filter) ? params.filter as Filter : "all";
+  const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const all = await publishedHosted();
+  const hosted = all.filter(item => terms.every(word => `${item.title} ${item.variant} ${item.name}`.toLowerCase().includes(word)))
+    .filter(item => filter === "all" || filter === "open" && item.phase === "ACTIVE" ||
+      filter === "forming" && ["GATHERING_INTEREST", "SOURCING"].includes(item.phase ?? "") ||
+      filter === "platform" && item.creator_kind === "PLATFORM" || filter === "members" && item.creator_kind === "MEMBER");
+  const preserve = (value: Filter) => `/campaign?filter=${value}${q ? `&q=${encodeURIComponent(q)}` : ""}`;
+  return <div className={styles.page}><SiteHeader /><main className={styles.main}>
+    <div className={styles.heading}><div><span className={styles.eyebrow}>DISCOVER · SINGAPORE</span><h1>Find your next group buy.</h1><p>Explore campaigns from members and The Collective, each with a visible stage and next step.</p></div><Link href="/start" className={styles.primary}>Start a group <span aria-hidden="true">↗</span></Link></div>
+    <form action="/campaign" method="get" className={styles.search} role="search"><input name="q" type="search" aria-label="Search campaigns" defaultValue={q} maxLength={120} placeholder="Search campaigns or hosts" /><button type="submit">Search</button></form>
+    <nav className={styles.filters} aria-label="Campaign filters">{filters.map(item => <Link key={item.value} href={preserve(item.value)} aria-current={filter === item.value ? "page" : undefined}>{item.label}</Link>)}</nav>
+    <div className={styles.resultHead}><h2>{q ? `Results for “${q}”` : filters.find(item => item.value === filter)?.label}</h2><span>{hosted.length} {hosted.length === 1 ? "group" : "groups"}</span></div>
+    {hosted.length ? <div className={styles.grid}>{hosted.map(item => <HostedCard key={item.id} campaign={item} />)}</div> : <div className={styles.empty}><h2>No groups found</h2><p>Try another search, or share a product link and start a group yourself.</p><Link href={q ? `/start?name=${encodeURIComponent(q)}` : "/start"}>Start a group buy</Link></div>}
+    <p className={styles.footnote}>Demo campaigns are labelled. A supplier offer and real payment commitment are separate steps.</p>
+  </main></div>;
 }

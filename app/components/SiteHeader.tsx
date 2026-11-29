@@ -1,18 +1,41 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { getDemoSessionId } from "@/lib/demo-session";
 import styles from "./site-header.module.css";
 
-export default function SiteHeader({ item = false, onShare }: { item?: boolean; onShare?: () => void }) {
-  return <header className={styles.header}>
+export default function SiteHeader({ onShare }: { item?: boolean; onShare?: () => void }) {
+  const pathname = usePathname();
+  const [unread, setUnread] = useState(0);
+  useEffect(() => {
+    let stopped = false;
+    const refresh = async () => {
+      try {
+        const response = await fetch(`/api/hosted/notifications?sessionId=${getDemoSessionId()}`);
+        if (response.ok && !stopped) setUnread((await response.json()).unread ?? 0);
+      } catch { /* Keep navigation available if updates cannot load. */ }
+    };
+    void refresh();
+    const timer = window.setInterval(refresh, 15000);
+    const read = () => setUnread(0);
+    window.addEventListener("demandpool-notifications-read", read);
+    return () => { stopped = true; window.clearInterval(timer); window.removeEventListener("demandpool-notifications-read", read); };
+  }, []);
+  const destinations = [{ href: "/campaign", label: "Discover", icon: "⌕" }, { href: "/start", label: "Create", icon: "+" },
+    { href: "/activity", label: "Activity", icon: "◷" }, { href: "/profile", label: "Profile", icon: "◌" }];
+  return <><header className={styles.header}>
     <div className={styles.inner}>
-      <div className={styles.leading}>
-        {item ? <Link href="/campaign" className={styles.back} aria-label="Back to campaigns"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m14.5 5-7 7 7 7" /></svg><span>Campaigns</span></Link> : <span className={styles.sectionLabel}>GROUP PURCHASE</span>}
-      </div>
-      <Link href="/" className={styles.brand}>THE COLLECTIVE</Link>
-      <div className={styles.trailing}>
-        {item && onShare ? <button type="button" className={styles.share} aria-label="Share this item" onClick={onShare}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 15V3m0 0L8 7m4-4 4 4M5 12v8h14v-8" /></svg></button> : <Link href="/profile" className={styles.navLink}>My groups</Link>}
-      </div>
+      <Link href="/" className={styles.brand} aria-label="The Collective home">collective<span>.</span></Link>
+      <nav className={styles.nav} aria-label="Main navigation">
+        {destinations.map(item => <Link key={item.href} href={item.href} aria-current={pathname.startsWith(item.href) ? "page" : undefined}
+          className={item.href === "/activity" ? styles.activityLink : undefined}>{item.label}{item.href === "/activity" && unread > 0 && <span className={styles.noticeDot} aria-hidden="true" />}</Link>)}
+        {onShare && <button type="button" className={styles.share} onClick={onShare} aria-label="Share this item">Share</button>}
+      </nav>
     </div>
-  </header>;
+  </header><nav className={styles.mobileNav} aria-label="Mobile navigation">{destinations.map(item =>
+    <Link key={item.href} href={item.href} aria-current={pathname.startsWith(item.href) ? "page" : undefined} aria-label={item.href === "/activity" && unread ? `Activity, ${unread} new updates` : item.label}>
+      <span className={styles.mobileIcon} aria-hidden="true">{item.icon}{item.href === "/activity" && unread > 0 && <i className={styles.mobileDot} />}</span><span>{item.label}</span>
+    </Link>)}</nav></>;
 }

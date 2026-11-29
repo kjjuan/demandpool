@@ -1,9 +1,11 @@
+import { platformAllowed } from "@/lib/platform-access";
 import { supplier } from "@/lib/campaign";
 import * as db from "@/lib/db";
 import { fail, json } from "@/lib/http";
 import * as payments from "@/lib/payments";
 
-export async function POST() {
+export async function POST(req: Request) {
+  if (!platformAllowed(req)) return fail("Platform access required.", 401);
   try {
     const sup = await supplier();
     if (!sup) return fail("No supplier yet");

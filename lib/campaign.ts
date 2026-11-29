@@ -53,7 +53,7 @@ async function seedRows(groups: [number, number][]) {
 export async function reset(scenario = "demo") {
   // Release any real holds still outstanding so Stripe stays tidy.
   const open = await db.all(
-    "SELECT pi_id FROM commitments WHERE is_real AND pi_id IS NOT NULL AND status IN ('PENDING','HELD','FAILED','CAPTURE_FAILED')",
+    "SELECT pi_id FROM commitments WHERE campaign_id = 1 AND is_real AND pi_id IS NOT NULL AND status IN ('PENDING','HELD','FAILED','CAPTURE_FAILED')",
   );
   for (const c of open) {
     try {
@@ -62,7 +62,7 @@ export async function reset(scenario = "demo") {
       await db.log("error", `cancel on reset failed for ${c.pi_id}: ${msg(e)}`);
     }
   }
-  await db.run("DELETE FROM commitments");
+  await db.run("DELETE FROM commitments WHERE campaign_id = 1");
   await db.run("DELETE FROM tiers");
   await db.run("DELETE FROM campaigns");
   await db.run("DELETE FROM events");
@@ -104,7 +104,7 @@ export async function currentClearing() {
      WHERE campaign_id = $1 AND status IN ${COUNTED} GROUP BY max_cents`,
     [CAMPAIGN_ID],
   );
-  return clear(await tiers(), rows.map((r) => ({ maxCents: Number(r.max_cents), qty: Number(r.qty) })));
+  return clear(await tiers(), rows.map((r) => ({ maxCents: Number(r.max_cents), qty: Number(r.qty), authorizationValid: true })));
 }
 
 /** Latest supplier. In test mode, ignore fake accounts left over from mock-mode runs. */

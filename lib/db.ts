@@ -6,7 +6,9 @@
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export type Row = Record<string, any>;
-type Driver = { query: (text: string, params?: unknown[]) => Promise<Row[]>; kind: "postgres" | "pglite" };
+type Query = (text: string, params?: unknown[]) => Promise<Row[]>;
+type Driver = { query: Query; transaction: <T>(work: (query: Query) => Promise<T>) => Promise<T>; kind: "postgres" | "pglite" };
+export type Transaction = { all: Query; one: (sql: string, params?: unknown[]) => Promise<Row | null>; run: (sql: string, params?: unknown[]) => Promise<void> };
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS suppliers (
@@ -70,7 +72,20 @@ async function makeDriver(): Promise<Driver> {
   if (url) {
     const { Pool } = await import("pg");
     const pool = new Pool({ connectionString: url, max: 3 });
-    driver = { kind: "postgres", query: async (t, p) => (await pool.query(t, p as any[])).rows };
+    driver = { kind: "postgres", query: async (t, p) => (await pool.query(t, p as any[])).rows,
+      transaction: async (work) => {
+        const client = await pool.connect();
+        try {
+          await client.query("BEGIN");
+          const result = await work(async (t, p) => (await client.query(t, p as any[])).rows);
+          await client.query("COMMIT");
+          return result;
+        } catch (error) {
+          await client.query("ROLLBACK");
+          throw error;
+        } finally { client.release(); }
+      },
+    };
   } else {
     const { PGlite } = await import("@electric-sql/pglite");
     const pg = process.env.VERCEL ? new PGlite() : new PGlite(process.env.PGLITE_DIR || "./.pglite");
@@ -84,6 +99,13 @@ async function makeDriver(): Promise<Driver> {
         }
         return (await pg.query(t, p as any[])).rows as Row[];
       },
+      transaction: (work) => pg.transaction(async tx => work(async (t, p) => {
+        if (!p || p.length === 0) {
+          const res = await tx.exec(t);
+          return (res[res.length - 1]?.rows ?? []) as Row[];
+        }
+        return (await tx.query(t, p as any[])).rows as Row[];
+      })),
     };
   }
   // Concurrent serverless cold starts can race on CREATE TABLE; retry once.
@@ -122,6 +144,14 @@ export async function run(sql: string, params: unknown[] = []): Promise<void> {
   await all(sql, params);
 }
 
+export async function transaction<T>(work: (tx: Transaction) => Promise<T>): Promise<T> {
+  return (await driver()).transaction(query => work({
+    all: query,
+    one: async (sql, params = []) => (await query(sql, params))[0] ?? null,
+    run: async (sql, params = []) => { await query(sql, params); },
+  }));
+}
+
 export async function log(kind: string, detail: string) {
   await run("INSERT INTO events (ts, kind, detail) VALUES ($1, $2, $3)", [Date.now() / 1000, kind, detail]);
 }
@@ -142,7 +172,7 @@ export async function setSetting(key: string, value: string) {
  * event must never move a commitment backwards (e.g. CAPTURED -> HELD).
  */
 const TRANSITIONS: Record<string, string[]> = {
-  PENDING: ["HELD", "FAILED", "CANCELLED"],
+  PENDING: ["HELD", "FAILED", "CAPTURED", "CANCELLED"],
   FAILED: ["HELD", "CANCELLED"],
   HELD: ["CAPTURED", "CAPTURE_FAILED", "CANCELLED"],
   CAPTURE_FAILED: ["CAPTURED", "CANCELLED"],
@@ -156,10 +186,10 @@ export async function move(piId: string, status: string, fields: Record<string, 
   if (status !== row.status && !(TRANSITIONS[row.status] ?? []).includes(status)) return false;
   const keys = Object.keys(fields);
   const sets = ["status = $1", ...keys.map((k, i) => `${k} = $${i + 2}`)];
-  await run(`UPDATE commitments SET ${sets.join(", ")} WHERE id = $${keys.length + 2}`, [
+  return Boolean(await one(`UPDATE commitments SET ${sets.join(", ")} WHERE id = $${keys.length + 2} AND status = $${keys.length + 3} RETURNING id`, [
     status,
     ...keys.map((k) => fields[k]),
     row.id,
-  ]);
-  return true;
+    row.status,
+  ]));
 }

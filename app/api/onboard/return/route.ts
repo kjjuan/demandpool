@@ -16,5 +16,5 @@ export async function GET(req: Request) {
       await db.log("error", `Status check failed: ${e instanceof Error ? e.message : e}`);
     }
   }
-  return NextResponse.redirect(`${origin(req)}/`);
+  return NextResponse.redirect(`${origin(req)}/platform`);
 }

@@ -115,7 +115,7 @@ export async function supplierStatus(accountId: string): Promise<{ ready: boolea
 
 // ------------------------------------------------------------------ buyer holds
 
-export async function createHold(amountCents: number, campaignId: number, commitmentId: number, buyer: string) {
+export async function createHold(amountCents: number, campaignId: number, commitmentId: number, buyer: string, paymentKey: string) {
   if (MOCK) {
     const id = mockId("pi");
     return { piId: id, clientSecret: `${id}_secret_mock` };
@@ -130,14 +130,14 @@ export async function createHold(amountCents: number, campaignId: number, commit
       description: `DemandPool hold, campaign ${campaignId}`,
       metadata: { campaign_id: String(campaignId), commitment_id: String(commitmentId), buyer },
     },
-    { idempotencyKey: `hold:${campaignId}:${commitmentId}` },
+    { idempotencyKey: `hold:${paymentKey}` },
   );
   return { piId: pi.id, clientSecret: pi.client_secret as string };
 }
 
 export async function holdStatus(piId: string) {
   if (MOCK) {
-    return { status: "requires_capture", chargeId: null as string | null, captureBefore: Math.floor(Date.now() / 1000) + 7 * 86400 };
+    return { status: "requires_capture", chargeId: null as string | null, captureBefore: Math.floor(Date.now() / 1000) + 7 * 86400, amountCapturable: null, amountReceived: 0, chargeCreated: null };
   }
   const pi = await stripe().paymentIntents.retrieve(piId, { expand: ["latest_charge"] });
   const charge = pi.latest_charge;
@@ -146,6 +146,9 @@ export async function holdStatus(piId: string) {
     status: pi.status as string,
     chargeId: ch ? ch.id : (charge as string | null),
     captureBefore: ch?.payment_method_details?.card?.capture_before ?? null,
+    amountCapturable: pi.amount_capturable,
+    amountReceived: pi.amount_received,
+    chargeCreated: ch?.created ?? null,
   };
 }
 
@@ -169,6 +172,13 @@ export async function cancel(piId: string) {
     if (errText(e).toLowerCase().includes("canceled")) return "canceled"; // already released / expired
     throw e;
   }
+}
+
+export async function refund(piId: string) {
+  if (MOCK) return mockId("re");
+  const result = await stripe().refunds.create({ payment_intent: piId }, { idempotencyKey: `shortfall-refund:${piId}` });
+  if (result.status === "failed" || result.status === "canceled") throw new Error("Stripe refund failed.");
+  return result.id;
 }
 
 /** Pay the supplier from one captured charge; inherits the charge's transfer_group. */

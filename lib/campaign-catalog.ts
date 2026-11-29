@@ -8,6 +8,7 @@ export type PriceTier = {
 export type CatalogCampaign = {
   slug: string;
   name: string;
+  cardName?: string;
   category: string;
   retailCents: number;
   sold30Days: number | null;
@@ -17,6 +18,7 @@ export type CatalogCampaign = {
   imageAlt?: string;
   retailListingTitle?: string;
   isReferenceOnly?: boolean;
+  isHosted?: boolean;
   retailPriceNote?: string;
   retailUrl: string;
   wholesaleUrl: string;
@@ -35,10 +37,11 @@ export const campaigns: CatalogCampaign[] = [
   {
     slug: "xiaomi-smart-humidifier",
     name: "Xiaomi Smart Humidifier 2 / 2 Lite",
+    cardName: "Xiaomi humidifier 2 / 2 Lite",
     category: "Home comfort",
     retailCents: 5206,
     sold30Days: 20,
-    imageSrc: "/images/products/xiaomi-smart-humidifier.webp",
+    imageSrc: "/images/products/xiaomi-smart-humidifier-studio.png",
     imageAlt: "Xiaomi Humidifier 2 Lite and Smart Humidifier 2 shown side by side",
     retailListingTitle: "Xiaomi Smart Humidifier 2 / Humidifier 2 Lite",
     retailUrl: "https://www.lazada.sg/products/pdp-i2875166949-s23013409335.html",
@@ -54,6 +57,7 @@ export const campaigns: CatalogCampaign[] = [
   {
     slug: "hiqili-aroma-diffuser",
     name: "HiQiLi 500ml aroma diffuser, 7 LED colours",
+    cardName: "HiQiLi aroma diffuser",
     category: "Home comfort",
     retailCents: 1601,
     sold30Days: 12,
@@ -73,10 +77,11 @@ export const campaigns: CatalogCampaign[] = [
   {
     slug: "wireless-mini-humidifier",
     name: "2000mAh wireless mini humidifier, 300ml",
+    cardName: "Wireless mini humidifier",
     category: "Home comfort",
     retailCents: 1547,
     sold30Days: 11,
-    imageSrc: "/images/products/wireless-mini-humidifier.webp",
+    imageSrc: "/images/products/wireless-mini-humidifier-studio.png",
     imageAlt: "Portable 300 ml wireless mini humidifier",
     retailListingTitle: "2000mAh wireless ultrasonic air humidifier, 300ml",
     retailUrl: "https://www.lazada.sg/products/pdp-i2317844166-s13460686493.html",
@@ -95,7 +100,7 @@ export const campaigns: CatalogCampaign[] = [
     category: "Home essentials",
     retailCents: 1273,
     sold30Days: 102,
-    imageSrc: "/images/products/ironing-board-cover.webp",
+    imageSrc: "/images/products/ironing-board-cover-studio.png",
     imageAlt: "Elastic ironing board cover being fitted to a board",
     retailListingTitle: "Elastic premium thick padded ironing board cover by Thehomeshoppe",
     retailUrl: "https://www.lazada.sg/products/pdp-i2943543087-s20244360123.html",
@@ -111,10 +116,11 @@ export const campaigns: CatalogCampaign[] = [
   {
     slug: "washing-machine-tablets",
     name: "KINBATA washing machine tablets, 10-pack",
+    cardName: "Washing machine tablets",
     category: "Home essentials",
     retailCents: 390,
     sold30Days: 33,
-    imageSrc: "/images/products/washing-machine-tablets.webp",
+    imageSrc: "/images/products/washing-machine-tablets-studio.png",
     imageAlt: "KINBATA washing machine cleaning tablets and box",
     retailListingTitle: "KINBATA washing machine tablets, 10 pieces",
     retailUrl: "https://www.lazada.sg/products/pdp-i2174777071-s12416539550.html",
@@ -150,6 +156,7 @@ export const campaigns: CatalogCampaign[] = [
   {
     slug: "dyson-compatible-roller-head",
     name: "LED soft roller head for Dyson vacuums",
+    cardName: "Dyson-compatible roller head",
     category: "Vacuum accessories",
     retailCents: 2710,
     sold30Days: null,

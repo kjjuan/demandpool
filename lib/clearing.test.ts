@@ -10,7 +10,7 @@ const TIERS = [
 ];
 
 const buyers = (...groups: [number, number][]): Commitment[] =>
-  groups.flatMap(([cap, n]) => Array.from({ length: n }, () => ({ maxCents: cap, qty: 1 })));
+  groups.flatMap(([cap, n]) => Array.from({ length: n }, () => ({ maxCents: cap, qty: 1, authorizationValid: true })));
 
 test("demand counts everyone at or above the price", () => {
   const c = buyers([1800, 3], [1500, 2], [1200, 1]);
@@ -20,7 +20,7 @@ test("demand counts everyone at or above the price", () => {
 });
 
 test("qty counts units, not buyers", () => {
-  assert.equal(demandAt(1200, [{ maxCents: 1800, qty: 3 }, { maxCents: 1200, qty: 2 }]), 5);
+  assert.equal(demandAt(1200, [{ maxCents: 1800, qty: 3, authorizationValid: true }, { maxCents: 1200, qty: 2, authorizationValid: true }]), 5);
 });
 
 test("nothing clears below the first MOQ", () => {
@@ -53,4 +53,35 @@ test("exact MOQ is enough", () => {
 
 test("non-integer prices are rejected", () => {
   assert.throws(() => clear([{ priceCents: 4.5, moq: 500 }], []), TypeError);
+});
+
+test("the 998-unit rehearsal needs both live commitments to unlock S$4", () => {
+  const tiers = [{ priceCents: 500, moq: 100 }, { priceCents: 400, moq: 1000 }];
+  const background = [{ maxCents: 500, qty: 100, authorizationValid: true }, { maxCents: 400, qty: 898, authorizationValid: true }];
+  assert.equal(clear(tiers, background).priceCents, 500);
+  assert.equal(clear(tiers, [...background, { maxCents: 500, qty: 1, authorizationValid: true }]).priceCents, 500);
+  const result = clear(tiers, [...background, { maxCents: 500, qty: 1, authorizationValid: true }, { maxCents: 400, qty: 1, authorizationValid: true }]);
+  assert.equal(result.priceCents, 400);
+  assert.equal(result.tiers[0].demand, 101);
+  assert.equal(result.tiers[1].demand, 1000);
+});
+
+test("supplier stock can disqualify a tier even when demand meets MOQ", () => {
+  const tiers = [{ priceCents: 500, moq: 100 }, { priceCents: 400, moq: 200 }];
+  const bids = [{ maxCents: 500, qty: 100, authorizationValid: true }, { maxCents: 400, qty: 120, authorizationValid: true }];
+  assert.equal(clear(tiers, bids, 210).priceCents, 500);
+  assert.equal(clear(tiers, bids, 90).priceCents, null);
+});
+
+test("passive, expired, malformed and zero-unit commitments cannot satisfy an MOQ", () => {
+  const tier = [{ priceCents: 500, moq: 100 }];
+  const bids: Commitment[] = [
+    { maxCents: 500, qty: 99, authorizationValid: true },
+    { maxCents: 500, qty: 1, authorizationValid: false }, // passive or expired
+    { maxCents: 500, qty: 0, authorizationValid: true },
+    { maxCents: 500, qty: -1, authorizationValid: true },
+    { maxCents: 500.5, qty: 1, authorizationValid: true },
+  ];
+  assert.equal(clear(tier, bids).priceCents, null);
+  assert.equal(clear(tier, [...bids, { maxCents: 500, qty: 1, authorizationValid: true }]).priceCents, 500);
 });

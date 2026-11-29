@@ -7,7 +7,12 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test lib/*.test.ts"
+    "test": "node --test lib/*.test.ts",
+    "test:demo": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-demo.mjs",
+    "test:late-hold": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-late-hold.mjs",
+    "test:webhooks": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-webhooks.mjs",
+    "test:stripe": "node --env-file-if-exists=.env.local --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-stripe-test.mjs",
+    "close:worker": "node --env-file-if-exists=.env.local scripts/close-due.mjs"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.0",

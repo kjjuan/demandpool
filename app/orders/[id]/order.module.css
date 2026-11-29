@@ -1,0 +1,26 @@
+.page { min-height: 100vh; background: var(--page); }
+.main { max-width: 1040px; margin: auto; padding: 34px 30px 90px; }
+.back { font-size: 14px; font-weight: 700; text-decoration: none; }
+.eyebrow { display: block; margin-top: 58px; color: #608166; font-size: 12px; font-weight: 800; letter-spacing: .08em; }
+.main h1 { font-size: clamp(44px, 6vw, 70px); letter-spacing: -.07em; line-height: 1.04; margin: 12px 0 12px; }
+.intro { color: var(--ink-soft); font-size: 17px; margin: 0 0 38px; }
+.layout { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(260px, .7fr); gap: 22px; align-items: start; }
+.card, .pickup { border-radius: 14px; padding: 28px; }
+.card { background: #fff; border: 1px solid var(--line); }
+.cardHead { display: flex; justify-content: space-between; gap: 20px; align-items: start; padding-bottom: 24px; }
+.cardHead span, .pickup > span { color: #608166; font-size: 11px; font-weight: 800; letter-spacing: .08em; }
+.cardHead h2, .pickup h2 { font-size: 22px; letter-spacing: -.04em; line-height: 1.15; margin: 8px 0 0; }
+.cardHead > strong { padding: 7px 10px; border-radius: 999px; background: #e6f2e6; color: #3d7146; font-size: 12px; }
+.row { display: flex; justify-content: space-between; gap: 20px; padding: 15px 0; border-top: 1px solid var(--line); font-size: 15px; }
+.row strong { text-align: right; }
+.total { font-size: 18px; font-weight: 700; }
+.savings { margin: 10px 0 0; color: #3d7146; font-size: 14px; }
+.pickup { background: var(--sage); }
+.pickup p { font-size: 16px; line-height: 1.5; margin: 15px 0 26px; }
+.pickup small { color: #55735c; font-size: 12px; line-height: 1.5; }
+.groupLink { display: inline-block; margin-top: 28px; font-size: 14px; font-weight: 700; text-underline-offset: 4px; }
+.empty, .loading { margin-top: 60px; }
+.empty p { color: var(--ink-soft); }
+.empty a { font-weight: 700; }
+.back:focus-visible, .groupLink:focus-visible, .empty a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+@media (max-width: 700px) { .main { padding: 26px 20px 65px; } .eyebrow { margin-top: 44px; } .layout { grid-template-columns: 1fr; } .card, .pickup { padding: 22px; } .cardHead { display: grid; gap: 14px; } }

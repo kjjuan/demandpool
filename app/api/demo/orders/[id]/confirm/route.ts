@@ -1,4 +1,5 @@
 import { ensureDemoTables, validSession } from "@/lib/demo-data";
+import { syncPurchase } from "@/lib/hosted-purchases";
 import * as db from "@/lib/db";
 import { body, fail, json } from "@/lib/http";
 import * as payments from "@/lib/payments";
@@ -8,6 +9,12 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const id = Number((await params).id);
   if (!Number.isInteger(id) || id < 1 || !validSession(data.sessionId)) return fail("Invalid order.");
   try {
+    if (data.hold === true) {
+      const status = await syncPurchase(id, data.sessionId);
+      if (!status) return fail("Commitment not found.", 404);
+      if (!["HELD", "CAPTURED"].includes(status)) return fail("The card hold did not complete or was released.", 409);
+      return json({ held: true, orderId: id });
+    }
     await ensureDemoTables();
     const order = await db.one("SELECT id, status, payment_intent_id FROM demo_orders WHERE id = $1 AND session_id = $2", [id, data.sessionId]);
     if (!order) return fail("Order not found.", 404);

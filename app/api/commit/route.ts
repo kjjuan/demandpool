@@ -23,7 +23,7 @@ export async function POST(req: Request) {
     const id = row!.id as number;
     let hold;
     try {
-      hold = await payments.createHold(maxCents * qty, CAMPAIGN_ID, id, buyer);
+      hold = await payments.createHold(maxCents * qty, CAMPAIGN_ID, id, buyer, crypto.randomUUID());
     } catch (e) {
       await db.run("DELETE FROM commitments WHERE id = $1", [id]);
       return fail(`Could not create hold: ${e instanceof Error ? e.message : e}`, 500);

@@ -1,0 +1,22 @@
+.page { min-height: 100vh; background: var(--page); }
+.main { max-width: 1180px; margin: auto; padding: 30px 30px 90px; }
+.back { font-size: 14px; font-weight: 600; text-decoration: none; }
+.container { max-width: 600px; margin: 42px auto 0; }
+.eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #607b64; }
+.container h1, .result h1 { font-size: clamp(44px, 5vw, 62px); line-height: 1.05; letter-spacing: -.07em; margin: 15px 0 12px; }
+.lead { font-size: 16px; color: var(--ink-soft); margin: 0 0 31px; }
+.form { display: grid; gap: 19px; }
+.form label { display: grid; gap: 8px; font-size: 14px; font-weight: 700; }
+.form input { width: 100%; min-width: 0; background: white; color: var(--ink); border: 1px solid #bdcebd; border-radius: 9px; padding: 15px; font-size: 16px; }
+.form input:focus-visible { outline: 2px solid #6b9a73; outline-offset: 2px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.form button, .primaryLink { border: 0; border-radius: 9px; padding: 17px; background: var(--ink); color: white; font-size: 15px; font-weight: 700; cursor: pointer; text-decoration: none; text-align: center; }
+.form button:disabled { opacity: .65; cursor: wait; }
+.form .error { color: #9d352e; font-size: 14px; margin: 0; }
+.foot { font-size: 13px; color: var(--muted); margin-top: 16px; }
+.result { max-width: 620px; margin: 70px auto; text-align: center; }
+.check { width: 60px; height: 60px; border-radius: 50%; background: var(--sage); color: #397448; display: grid; place-items: center; font-size: 30px; margin: 0 auto 28px; }
+.result p { font-size: 17px; color: var(--ink-soft); line-height: 1.6; }
+.resultActions { display: flex; justify-content: center; align-items: center; gap: 22px; margin-top: 32px; }
+.resultActions > a:not(.primaryLink) { font-size: 15px; font-weight: 700; text-underline-offset: 4px; }
+@media (max-width: 650px) { .main { padding: 25px 20px 60px; } .container { margin-top: 42px; } .pair { grid-template-columns: 1fr; } .result { margin: 65px auto; } .resultActions { flex-direction: column; gap: 19px; } .primaryLink { width: 100%; } }

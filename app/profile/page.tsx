@@ -1,65 +1,73 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState, type FormEvent } from "react";
 import SiteHeader from "@/app/components/SiteHeader";
-import { getCampaign, sgd } from "@/lib/campaign-catalog";
 import { getDemoSessionId } from "@/lib/demo-session";
+import { collectionPoints } from "@/lib/pickup";
 import styles from "./profile.module.css";
 
-type Order = { id: number; slug: string; amount_cents: number; customer_name: string; address_line1: string; address_line2: string; city: string; postal_code: string; status: string; created_at: number };
-type Subscription = { slug: string; email: string; created_at: number };
-
+type Account = { name: string; email: string; pickup_id: string; address_line1: string; address_line2: string; postal_code: string };
+type Counts = { following: number; created: number; orders: number };
+type PreviousOrder = { id: number; title: string; qty: number; captured_cents: number | null; pickup_id: string; phase: string };
 export default function ProfilePage() {
-  const [orders, setOrders] = useState<Order[]>([]);
-  const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
+  const router = useRouter();
+  const [account, setAccount] = useState<Account | null>(null);
+  const [counts, setCounts] = useState<Counts>({ following: 0, created: 0, orders: 0 });
+  const [previousOrders, setPreviousOrders] = useState<PreviousOrder[]>([]);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
+  const [editing, setEditing] = useState(false);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [pickupId, setPickupId] = useState(collectionPoints[0].id);
+  const [addressLine1, setAddressLine1] = useState("");
+  const [addressLine2, setAddressLine2] = useState("");
+  const [postalCode, setPostalCode] = useState("");
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    const sessionId = getDemoSessionId();
     const receipt = new URLSearchParams(window.location.search).get("order");
-    const load = async () => {
-      try {
-        if (receipt && /^\d+$/.test(receipt)) {
-          const response = await fetch(`/api/demo/orders/${receipt}/confirm`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sessionId }) });
-          const result = await response.json();
-          if (!response.ok) throw new Error(result.error || "Payment is still processing.");
-          setMessage("Test payment complete. Your group has been added to your profile.");
-        }
-        const [ordersResponse, subscriptionsResponse] = await Promise.all([
-          fetch(`/api/demo/orders?sessionId=${encodeURIComponent(sessionId)}`, { cache: "no-store" }),
-          fetch(`/api/demo/subscriptions?sessionId=${encodeURIComponent(sessionId)}`, { cache: "no-store" }),
-        ]);
-        if (!ordersResponse.ok || !subscriptionsResponse.ok) throw new Error("Could not load your demo profile.");
-        setOrders((await ordersResponse.json()).orders);
-        setSubscriptions((await subscriptionsResponse.json()).subscriptions);
-      } catch (error) {
-        setMessage(error instanceof Error ? error.message : "Could not load your demo profile.");
-      } finally { setLoading(false); }
-    };
-    void load();
-  }, []);
+    if (receipt && /^\d+$/.test(receipt)) { router.replace(`/activity?order=${receipt}`); return; }
+    const sessionId = getDemoSessionId();
+    void Promise.all([
+      fetch(`/api/demo/account?sessionId=${sessionId}`).then(async response => { if (!response.ok) throw new Error("Could not load your profile."); return response.json(); }),
+      fetch(`/api/hosted?sessionId=${sessionId}`).then(response => response.json()),
+    ]).then(([result, activity]) => {
+      setAccount(result.account); setName(result.account?.name ?? ""); setEmail(result.account?.email ?? "");
+      setPickupId(result.account?.pickup_id ?? collectionPoints[0].id);
+      setAddressLine1(result.account?.address_line1 ?? ""); setAddressLine2(result.account?.address_line2 ?? "");
+      setPostalCode(result.account?.postal_code ?? "");
+      const confirmed = (activity.commitments ?? []).filter((item: PreviousOrder & { status: string }) => item.status === "CAPTURED");
+      setPreviousOrders(confirmed);
+      setCounts({ following: activity.subscriptions?.length ?? 0, created: activity.campaigns?.length ?? 0,
+        orders: confirmed.length });
+    }).catch(error => setMessage(error.message)).finally(() => setLoading(false));
+  }, [router]);
 
-  return <div className={styles.page}>
-    <SiteHeader />
-    <main className={styles.main}>
-      <span className={styles.eyebrow}>YOUR COLLECTIVE / DEMO PROFILE</span>
-      <h1>Good things,<br />bought together.</h1>
-      <p className={styles.lead}>Your test group purchases and saved updates, all in one place.</p>
-      {message && <p className={styles.notice} role="status">{message}</p>}
-      <div className={styles.stats}><div><strong>{orders.length}</strong><span>Groups joined</span></div><div><strong>{subscriptions.length}</strong><span>Updates followed</span></div><div><strong>{sgd(orders.reduce((sum, order) => sum + order.amount_cents, 0))}</strong><span>Test purchases</span></div></div>
-
-      <section className={styles.section} aria-labelledby="groups-title"><div className={styles.sectionHeading}><div><span className={styles.eyebrow}>YOUR PURCHASES</span><h2 id="groups-title">Joined groups</h2></div><Link href="/campaign">Explore more campaigns</Link></div>
-        {loading ? <p className={styles.empty}>Loading your groups…</p> : orders.length ? <div className={styles.list}>{orders.map((order) => { const campaign = getCampaign(order.slug); return <article className={styles.row} key={order.id}>{campaign?.imageSrc && <div className={styles.photo}><Image src={campaign.imageSrc} alt={campaign.imageAlt ?? campaign.name} fill sizes="85px" /></div>}<div className={styles.rowCopy}><span>GROUP #{order.id} · TEST PURCHASE</span><h3>{campaign?.name ?? order.slug}</h3><p>Delivery to {order.city} {order.postal_code} · {new Date(order.created_at * 1000).toLocaleDateString("en-SG", { day: "numeric", month: "short", year: "numeric" })}</p></div><strong>{sgd(order.amount_cents)}</strong></article>; })}</div> : <p className={styles.empty}>No groups joined yet. Pick an item to try the checkout flow.</p>}
-      </section>
-
-      <section className={styles.section} aria-labelledby="updates-title"><div className={styles.sectionHeading}><div><span className={styles.eyebrow}>KEEP IN TOUCH</span><h2 id="updates-title">Price updates</h2></div></div>
-        {loading ? <p className={styles.empty}>Loading subscriptions…</p> : subscriptions.length ? <div className={styles.subscriptions}>{subscriptions.map((subscription) => <Link href={`/item/${subscription.slug}`} key={subscription.slug + subscription.email}>{getCampaign(subscription.slug)?.name ?? subscription.slug}<span>{subscription.email}</span></Link>)}</div> : <p className={styles.empty}>No updates followed yet.</p>}
-      </section>
-
-      <section className={styles.finalHook}><span className={styles.eyebrow}>THE COLLECTIVE</span><h2>One better buy is a start.<br />The next one starts with you.</h2><Link href="/campaign">Find your next group</Link><p>All purchases shown here are test transactions. No products are ordered or shipped.</p></section>
-    </main>
-  </div>;
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setSaving(true); setMessage("");
+    try {
+      const response = await fetch("/api/demo/account", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sessionId: getDemoSessionId(), name, email, pickupId, addressLine1, addressLine2, postalCode }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Could not save your details.");
+      setAccount(result.account); setEditing(false); setMessage("Profile saved. Your preferred collection point will appear at checkout.");
+    } catch (cause) { setMessage(cause instanceof Error ? cause.message : "Could not save your details."); }
+    finally { setSaving(false); }
+  }
+  const pickup = collectionPoints.find(point => point.id === (account?.pickup_id ?? pickupId)) ?? collectionPoints[0];
+  const initials = account?.name?.split(/\s+/).slice(0, 2).map(word => word[0]?.toUpperCase()).join("") || "C";
+  return <div className={styles.page}><SiteHeader /><main className={styles.main}>
+    <div className={styles.heading}><span className={styles.eyebrow}>YOUR ACCOUNT</span><h1>Your profile</h1><p>Keep your details ready for joining groups and collecting in Singapore.</p></div>
+    {message && <p className={styles.notice} role="status">{message}</p>}
+    <section className={styles.identity}><div className={styles.avatar} aria-hidden="true">{initials}</div><div><span>THE COLLECTIVE MEMBER</span><h2>{loading ? "Loading…" : account?.name || "Welcome to the community"}</h2><p>{account?.email || "Add your details for a smoother checkout"}</p></div><button type="button" onClick={() => setEditing(!editing)}>{editing ? "Cancel" : account ? "Edit profile" : "Add details"}</button></section>
+    <div className={styles.stats}><Link href="/activity?view=Following"><strong>{counts.following}</strong><span>Following ↗</span></Link><Link href="/activity?view=Created"><strong>{counts.created}</strong><span>Created ↗</span></Link><Link href="/activity?view=Orders"><strong>{counts.orders}</strong><span>Orders ↗</span></Link></div>
+    {editing && <form className={styles.contactForm} onSubmit={save}><h2>Your details</h2><div className={styles.formGrid}><label>Your name<input value={name} onChange={event => setName(event.target.value)} minLength={2} maxLength={80} autoComplete="name" required /></label><label>Email<input type="email" value={email} onChange={event => setEmail(event.target.value)} autoComplete="email" required /></label></div><p className={styles.formHint}>Singapore address · for your account only. Group orders go to your chosen pickup point.</p><label>Street address<input value={addressLine1} onChange={event => setAddressLine1(event.target.value)} maxLength={120} autoComplete="street-address" placeholder="Block and street" /></label><div className={styles.formGrid}><label>Unit number (optional)<input value={addressLine2} onChange={event => setAddressLine2(event.target.value)} maxLength={40} placeholder="#01-01" /></label><label>Singapore postal code<input value={postalCode} onChange={event => setPostalCode(event.target.value)} inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="postal-code" placeholder="Six digits" /></label></div><label>Preferred Singapore collection point<select value={pickupId} onChange={event => setPickupId(event.target.value)}>{collectionPoints.map(point => <option key={point.id} value={point.id}>{point.name}</option>)}</select></label><button type="submit" disabled={saving}>{saving ? "Saving…" : "Save profile"}</button></form>}
+    <div className={styles.detailsGrid}><section className={styles.detailCard}><span className={styles.eyebrow}>COLLECTION</span><h2>Your preferred pickup</h2><strong>{pickup.name}</strong><p>{pickup.address}</p><small>You can choose another point for an individual order at checkout. Collection is simulated in this demo.</small>{!editing && <button type="button" onClick={() => setEditing(true)}>Change preference ↗</button>}</section>
+      <section className={styles.detailCard}><span className={styles.eyebrow}>ADDRESS · SINGAPORE</span><h2>Your address</h2>{account?.address_line1 ? <><strong>{account.address_line1}</strong><p>{account.address_line2 ? `${account.address_line2} · ` : ""}Singapore {account.postal_code}</p></> : <p>No address saved yet. Pickup is chosen separately for each order.</p>}<small>We do not deliver group orders to this address.</small>{!editing && <button type="button" onClick={() => setEditing(true)}>{account?.address_line1 ? "Edit address ↗" : "Add address ↗"}</button>}</section></div>
+    <section className={styles.orders}><div className={styles.ordersHead}><div><span className={styles.eyebrow}>ORDER HISTORY</span><h2>Previous orders</h2></div><Link href="/activity?view=Orders">See all ↗</Link></div>{previousOrders.length ? previousOrders.slice(0, 3).map(order => <Link key={order.id} href={`/orders/${order.id}`} className={styles.orderRow}><div><strong>{order.title}</strong><span>{order.qty} {order.qty === 1 ? "item" : "items"} · {collectionPoints.find(point => point.id === order.pickup_id)?.name ?? "Singapore pickup"}</span></div><span>{order.phase === "COMPLETED" ? "Completed" : "Confirmed"} ↗</span></Link>) : <div className={styles.orderEmpty}><p>Your confirmed group purchases will appear here with their final price and collection point.</p><Link href="/campaign">Explore groups ↗</Link></div>}</section>
+    <section className={styles.quickLinks}><Link href="/activity">See all activity ↗</Link><Link href="/campaign">Discover campaigns ↗</Link><Link href="/start">Start a group buy ↗</Link></section>
+    <p className={styles.footnote}>This demo account belongs to this browser. Sign-in and real collection are not enabled.</p>
+  </main></div>;
 }
