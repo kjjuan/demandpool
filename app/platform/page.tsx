@@ -29,6 +29,7 @@ export default function PlatformPage() {
   const [busy, setBusy] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [demoClose, setDemoClose] = useState(false);
+  const [marginBps, setMarginBps] = useState(500);
 
   async function request(url: string, method: string, payload?: object) {
     const response = await fetch(url, { method, headers: { "x-demo-admin-key": key, "Content-Type": "application/json" },
@@ -42,6 +43,7 @@ export default function PlatformPage() {
     const result = await request("/api/platform/hosted", "GET");
     setRequests(result.campaigns);
     setPartner(result.supplier);
+    setMarginBps(Number.isFinite(result.margin_bps) ? result.margin_bps : 500);
     setLoaded(true);
   }
 
@@ -78,7 +80,7 @@ export default function PlatformPage() {
           setMessage("Sample discovery campaign is available.");
         })}>Load sample campaign</button>
         <label><input type="checkbox" checked={demoClose} onChange={event => setDemoClose(event.target.checked)} /> Allow early close for rehearsal</label></div>
-      {requests.map(item => <CampaignCard key={item.id} item={item} busy={busy} demoClose={demoClose}
+      {requests.map(item => <CampaignCard key={item.id} item={item} busy={busy} demoClose={demoClose} marginBps={marginBps}
         change={(action, data) => { void change(item.id, action, data); }} />)}
       {!requests.length && <p className={styles.empty}>No product requests yet.</p>}
       <section className={`${styles.card} ${styles.setupCard}`}>
@@ -104,17 +106,27 @@ export default function PlatformPage() {
           })}>Register webhooks</button>
         </div>
       </section>
+      <section className={`${styles.card} ${styles.setupCard}`}>
+        <h2>How money moves</h2>
+        <p>The buyer pays with a card hold at their maximum price. At close, every winning buyer is captured at one uniform clearing price, and the unused part of the hold is released.</p>
+        <p>The supplier earns a transfer from each captured charge, minus the platform margin ({(marginBps / 100).toFixed(marginBps % 100 ? 2 : 0)}% from PLATFORM_MARGIN_BPS).</p>
+        <p>The platform is the merchant of record. It approves the campaign, sources the quote, clears the price, captures the holds, and routes the funds. Connected accounts are created with fees_collector=application, so Stripe fees are collected from the platform.</p>
+        <p>Separate charges and transfers match that sequence: the platform holds the card, partially captures it later at a uniform price, then splits the captured charge. A destination charge would need the supplier and the amount when the hold is created.</p>
+        <p>Payouts are Stripe Express automatic payouts to the supplier&apos;s bank, outside this app.</p>
+        <p>This marketplace keeps the platform as merchant of record. The other Connect model is for businesses that accept payments from their own customers.</p>
+      </section>
     </>}
   </main></div>;
 }
 
-function CampaignCard({ item, busy, demoClose, change }: {
-  item: PlatformCampaign; busy: boolean; demoClose: boolean; change: (action: string, data?: object) => void;
+function CampaignCard({ item, busy, demoClose, marginBps, change }: {
+  item: PlatformCampaign; busy: boolean; demoClose: boolean; marginBps: number; change: (action: string, data?: object) => void;
 }) {
   const [reason, setReason] = useState("");
   const open = item.phase === "ACTIVE";
   const label = item.status === "SUBMITTED" ? "Pending review" : item.status === "DECLINED" ? "Rejected" : phaseLabel(item.phase);
   const canClose = open && (demoClose || item.due);
+  const unitCents = item.final_cents ?? item.progress?.priceCents ?? null;
   return <article className={styles.card}>
     <div className={styles.cardTop}><div><span className={styles.badge}>{label}</span>
       <h2>{item.title}{item.variant ? ` · ${item.variant}` : ""}</h2>
@@ -142,6 +154,7 @@ function CampaignCard({ item, busy, demoClose, change }: {
       <p>{item.paymentSummary.participants} participants · {item.paymentSummary.pending_count} pending · {item.paymentSummary.held_count} held · {item.paymentSummary.captured_count} captured</p>
       <p>{sgd(item.paymentSummary.authorised_cents)} authorised · {sgd(item.paymentSummary.captured_cents)} gross captured · {sgd(item.paymentSummary.refunded_cents)} refunded</p>
       <p>{sgd(item.paymentSummary.retained_cents)} retained · {sgd(item.paymentSummary.transferred_cents)} transferred</p>
+      {unitCents !== null && <p>{feeVersusMargin(unitCents, marginBps)}</p>}
       <p>{item.paymentSummary.released_count} holds released · {item.paymentSummary.failed_count} failed · {item.paymentSummary.refunded_count} refunded</p>
       {item.quote?.seedDemo && <p>Simulated background units are excluded from these payment totals.</p>}
     </section>}
@@ -154,6 +167,13 @@ function CampaignCard({ item, busy, demoClose, change }: {
       {item.phase === "FULFILLING" && <div className={styles.actions}><button disabled={busy} onClick={() => change("fulfill")}>Mark collection complete</button></div>}
     </section>}
   </article>;
+}
+
+function feeVersusMargin(priceCents: number, marginBps: number) {
+  const margin = Math.round(priceCents * marginBps / 10000);
+  const fee = Math.round(priceCents * 34 / 1000) + 50;
+  const percent = (marginBps / 100).toFixed(marginBps % 100 ? 2 : 0);
+  return `At ${sgd(priceCents)} captured per item, the ${percent}% platform margin is ${sgd(margin)}. Estimated Stripe fee on an SG card is ${sgd(fee)} (3.4% + S$0.50).`;
 }
 
 function QuoteForm({ busy, activate }: { busy: boolean; activate: (data: object) => void }) {

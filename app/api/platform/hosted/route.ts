@@ -4,7 +4,7 @@ import { activate, executeHosted, validQuote } from "@/lib/hosted-purchases";
 import { platformAllowed } from "@/lib/platform-access";
 import { body, fail, json } from "@/lib/http";
 import { getCampaign } from "@/lib/campaign-catalog";
-import { supplier } from "@/lib/campaign";
+import { MARGIN_BPS, supplier } from "@/lib/campaign";
 
 export const maxDuration = 60;
 
@@ -39,7 +39,7 @@ export async function GET(request: Request) {
       ]);
       return { ...item, progress, settlement, paymentSummary, due: item.phase === "ACTIVE" && Number(item.deadline) <= now() };
     }));
-    return json({ campaigns, supplier: await supplier() });
+    return json({ campaigns, supplier: await supplier(), margin_bps: MARGIN_BPS });
   } catch (error) { return fail(error, 500); }
 }
 

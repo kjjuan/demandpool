@@ -206,7 +206,7 @@ async function seedMarketplace() {
       ON CONFLICT DO NOTHING`, [
       `marketplace-${example.slug}`, example.name, product.name, source, example.note,
       productKey(source, product.name, ""), example.phase, quote ? JSON.stringify(quote) : null,
-      quote ? timestamp + 86400 * 14 : null, example.kind, timestamp,
+      quote ? timestamp + 48 * 3600 : null, example.kind, timestamp,
     ]);
   }
 }

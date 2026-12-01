@@ -5,6 +5,7 @@ import { acceptingHolds, ensureHostedTables, getHosted, now, paymentCampaignId, 
 import { collectionPoints } from "@/lib/pickup";
 import { supplier, MARGIN_BPS } from "@/lib/campaign";
 import { eligibleAtFreeze } from "@/lib/hold-eligibility";
+import { partnerAccountForSettlement } from "@/lib/settlement-partner";
 
 type Purchase = {
   id: number; pi_id: string | null; campaign_id: number; buyer: string; max_cents: number; qty: number;
@@ -196,15 +197,18 @@ async function freezePrice(item: Hosted, token: string, bids: Purchase[]) {
   const quote = item.quote;
   const result = clear(quote && quote.expires > now() ? quote.tiers : [],
     valid.map(bid => ({ maxCents: bid.max_cents, qty: bid.qty, authorizationValid: true })), quote?.capacity);
-  const partner = result.priceCents === null ? null : await supplier();
-  if (result.priceCents !== null && partner && !payments.MOCK) {
-    const readiness = await payments.supplierStatus(partner.account_id);
-    if (!readiness.ready) throw new Error("Finish connected partner onboarding before settlement.");
+  let partnerAccount: string | null = null;
+  if (result.priceCents !== null) {
+    const partner = await supplier();
+    const ready = partner?.account_id
+      ? payments.MOCK || (await payments.supplierStatus(partner.account_id)).ready
+      : false;
+    partnerAccount = partnerAccountForSettlement(partner, ready);
   }
   const updated = await db.one(`
     UPDATE hosted_campaigns SET phase = 'EXECUTING', final_cents = $2, final_moq = $3,
       decision_at = $4, partner_account = $5 WHERE id = $1 AND execution_token = $6 RETURNING id`,
-    [item.id, result.priceCents, result.moq, now(), partner?.account_id ?? null, token]);
+    [item.id, result.priceCents, result.moq, now(), partnerAccount, token]);
   if (!updated) throw new Error("Another operator is closing this campaign.");
 }
 
@@ -305,16 +309,18 @@ export async function executeHosted(id: number, early = false) {
       }
     }
 
-    if (item.partner_account) {
-      for (const bid of await purchases(id)) {
-        if (!bid.is_real || bid.status !== "CAPTURED" || bid.transfer_id) continue;
-        const gross = bid.captured_cents!;
-        const rate = Number.isFinite(MARGIN_BPS) ? Math.max(0, Math.min(9999, MARGIN_BPS)) : 500;
-        const margin = Math.round(gross * rate / 10000);
-        if (margin >= gross) continue;
-        const transfer = await payments.transfer(gross - margin, item.partner_account, bid.charge_id!, paymentCampaignId(id));
-        await db.run("UPDATE commitments SET transfer_id = $2, transfer_cents = $3, margin_cents = $4 WHERE id = $1", [bid.id, transfer, gross - margin, margin]);
-      }
+    const ready = item.partner_account
+      ? payments.MOCK || (await payments.supplierStatus(item.partner_account)).ready
+      : false;
+    const destination = partnerAccountForSettlement(item.partner_account ? { account_id: item.partner_account } : null, ready);
+    for (const bid of await purchases(id)) {
+      if (!bid.is_real || bid.status !== "CAPTURED" || bid.transfer_id) continue;
+      const gross = bid.captured_cents!;
+      const rate = Number.isFinite(MARGIN_BPS) ? Math.max(0, Math.min(9999, MARGIN_BPS)) : 500;
+      const margin = Math.round(gross * rate / 10000);
+      if (margin >= gross) continue;
+      const transfer = await payments.transfer(gross - margin, destination, bid.charge_id!, paymentCampaignId(id));
+      await db.run("UPDATE commitments SET transfer_id = $2, transfer_cents = $3, margin_cents = $4 WHERE id = $1", [bid.id, transfer, gross - margin, margin]);
     }
     await db.run("UPDATE hosted_campaigns SET phase = 'FULFILLING' WHERE id = $1 AND execution_token = $2", [id, token]);
     return "FULFILLING";

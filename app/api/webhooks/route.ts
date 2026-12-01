@@ -10,7 +10,7 @@ import { syncPurchase } from "@/lib/hosted-purchases";
 import { ensureDemoTables } from "@/lib/demo-data";
 import * as db from "@/lib/db";
 import { fail, json } from "@/lib/http";
-import { refund, stripe } from "@/lib/payments";
+import { refund, stripe, supplierStatus } from "@/lib/payments";
 
 const $ = (c: number) => `$${(c / 100).toFixed(2)}`;
 
@@ -120,11 +120,11 @@ export async function POST(req: Request) {
       case "account.updated": {
         const sup = await db.one("SELECT id FROM suppliers WHERE account_id = $1", [obj.id]);
         if (sup) {
-          const t = obj.capabilities?.transfers ?? "?";
+          const { ready, detail } = await supplierStatus(obj.id);
           await db.run("UPDATE suppliers SET ready = $1, status_detail = $2 WHERE id = $3", [
-            t === "active", `transfers=${t} (account.updated)`, sup.id,
+            ready, `${detail} (account.updated)`, sup.id,
           ]);
-          await db.log("webhook", `${event.type}: ${obj.id} transfers=${t}`);
+          await db.log("webhook", `${event.type}: ${obj.id} ${detail}`);
         }
         break;
       }

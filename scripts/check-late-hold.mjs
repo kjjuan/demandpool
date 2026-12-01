@@ -65,6 +65,13 @@ try {
     intent.amount_capturable = 0;
     return { ...intent };
   };
+  stripe.v2 = { core: { accounts: { retrieve: async () => ({
+    configuration: { recipient: { capabilities: { stripe_balance: { stripe_transfers: { status: "active" } } } } },
+    requirements: { entries: [] },
+  }) } } };
+  stripe.transfers = { create: async () => ({ id: `tr_local_${crypto.randomUUID().replaceAll("-", "").slice(0, 14)}` }) };
+  await db.run("INSERT INTO suppliers (account_id, api_version, ready, status_detail, created_at) VALUES ($1,'v2',TRUE,$2,$3)",
+    ["acct_late_hold", "stub: transfers active", now()]);
 
   function request(method, payload) {
     return new Request("http://localhost/", { method,
